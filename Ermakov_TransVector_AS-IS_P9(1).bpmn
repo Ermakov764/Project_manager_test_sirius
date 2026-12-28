@@ -1,0 +1,596 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_TransVector" targetNamespace="https://example.org/transvector/asis">
+  <bpmn:process id="Process_ASIS" name="AS-IS — обработка заявок ДИТ" isExecutable="false">
+    <bpmn:documentation>Источник: П9, со слов сотрудников. Срез кейса 23.11.2026. Маршруты уточнения, закрытия и переоткрытия реконструированы по статистике; точная последовательность не задана. Условные ветви не задают вероятности. Метрики VSM — аннотации, не длительности исполнения.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Customer" name="Бизнес-заказчик">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SetPriority</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Clarify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Accept</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Coordinator" name="Координатор ДИТ">
+        <bpmn:flowNodeRef>Captured</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Lost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ClarifyGate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Queue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Route</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Money</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Paper</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tessa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DoneMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reopen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Support" name="Первая линия">
+        <bpmn:flowNodeRef>SupportWork</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Developer" name="Разработчик">
+        <bpmn:flowNodeRef>Estimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Work</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Director" name="ИТ-директор">
+        <bpmn:flowNodeRef>Sign</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="Финансовый директор">
+        <bpmn:flowNodeRef>Approve</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Потребность">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Submit" name="Подать заявку по одному из 5 каналов">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="SetPriority" name="Указать тип и приоритет">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Captured" name="Заявка дошла?" gatewayDirection="Diverging">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Lost" name="Заявка потеряна">
+      <bpmn:incoming>F04</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Register" name="Вручную внести в Яндекс Трекер">
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="ClarifyGate" name="Нужно уточнение?" gatewayDirection="Mixed">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Clarify" name="Уточнить заявку">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Queue" name="Поместить в общую очередь">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:incoming>F27</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Route" name="Передана в первую линию?" gatewayDirection="Diverging">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="SupportWork" name="Обработать заявку в поддержке">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Estimate" name="Оценить трудозатраты, когда освободится">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Money" name="Нужны деньги на подрядчика?" gatewayDirection="Diverging">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Paper" name="Подготовить бумажную СЗ">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Sign" name="Подписать бумажную СЗ">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Tessa" name="Повторно внести СЗ в Tessa">
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Approve" name="Согласовать финансирование">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Merge" gatewayDirection="Converging">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Work" name="Начать и выполнить работы">
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="DoneMerge" gatewayDirection="Converging">
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Accept" name="Устно принять результат">
+      <bpmn:incoming>F23</bpmn:incoming>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Close" name="Закрыть заявку">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Reopen" name="Переоткрыта в течение месяца?" gatewayDirection="Diverging">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+      <bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End" name="Заявка остаётся закрытой">
+      <bpmn:incoming>F26</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start" targetRef="Submit" />
+    <bpmn:sequenceFlow id="F02" sourceRef="Submit" targetRef="SetPriority" />
+    <bpmn:sequenceFlow id="F03" sourceRef="SetPriority" targetRef="Captured" />
+    <bpmn:sequenceFlow id="F04" name="Нет" sourceRef="Captured" targetRef="Lost" />
+    <bpmn:sequenceFlow id="F05" name="Да" sourceRef="Captured" targetRef="Register" />
+    <bpmn:sequenceFlow id="F06" sourceRef="Register" targetRef="ClarifyGate" />
+    <bpmn:sequenceFlow id="F07" name="Да" sourceRef="ClarifyGate" targetRef="Clarify" />
+    <bpmn:sequenceFlow id="F08" name="Уточнено" sourceRef="Clarify" targetRef="ClarifyGate" />
+    <bpmn:sequenceFlow id="F09" name="Нет" sourceRef="ClarifyGate" targetRef="Queue" />
+    <bpmn:sequenceFlow id="F10" sourceRef="Queue" targetRef="Route" />
+    <bpmn:sequenceFlow id="F11" name="Да" sourceRef="Route" targetRef="SupportWork" />
+    <bpmn:sequenceFlow id="F12" name="Нет" sourceRef="Route" targetRef="Estimate" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Estimate" targetRef="Money" />
+    <bpmn:sequenceFlow id="F14" name="Да" sourceRef="Money" targetRef="Paper" />
+    <bpmn:sequenceFlow id="F15" sourceRef="Paper" targetRef="Sign" />
+    <bpmn:sequenceFlow id="F16" sourceRef="Sign" targetRef="Tessa" />
+    <bpmn:sequenceFlow id="F17" sourceRef="Tessa" targetRef="Approve" />
+    <bpmn:sequenceFlow id="F18" sourceRef="Approve" targetRef="Merge" />
+    <bpmn:sequenceFlow id="F19" name="Нет" sourceRef="Money" targetRef="Merge" />
+    <bpmn:sequenceFlow id="F20" sourceRef="Merge" targetRef="Work" />
+    <bpmn:sequenceFlow id="F21" sourceRef="Work" targetRef="DoneMerge" />
+    <bpmn:sequenceFlow id="F22" sourceRef="SupportWork" targetRef="DoneMerge" />
+    <bpmn:sequenceFlow id="F23" sourceRef="DoneMerge" targetRef="Accept" />
+    <bpmn:sequenceFlow id="F24" sourceRef="Accept" targetRef="Close" />
+    <bpmn:sequenceFlow id="F25" sourceRef="Close" targetRef="Reopen" />
+    <bpmn:sequenceFlow id="F26" name="Нет" sourceRef="Reopen" targetRef="End" />
+    <bpmn:sequenceFlow id="F27" name="Да — повторная обработка" sourceRef="Reopen" targetRef="Queue" />
+    <bpmn:textAnnotation id="A_channels">
+      <bpmn:text>Почта, мессенджеры, телефон, Tessa, лично. Единого входа нет.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_priority">
+      <bpmn:text>Почти все выбирают «Высокий». Тип и приоритет определяет заказчик.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_lost">
+      <bpmn:text>Иногда теряются заявки из мессенджеров. Доля неизвестна.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_return">
+      <bpmn:text>41% всех заявок возвращались на уточнение (III кв.).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_queue">
+      <bpmn:text>Инциденты и проекты — одна очередь; поддержка подключается не всегда.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_estimate">
+      <bpmn:text>Ожидание оценки: в среднем 6 рабочих дней.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_budget">
+      <bpmn:text>Дублирование бумажной СЗ в Tessa; согласование занимает до 2 недель.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_status">
+      <bpmn:text>Заказчик не видит Трекер: звонит координатору или напрямую разработчику. Нерегулярное действие, не обязательный этап.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_accept">
+      <bpmn:text>«Вроде работает» — устная приёмка, критерии заранее не фиксируются.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_reopen">
+      <bpmn:text>30% закрытых заявок переоткрываются в течение месяца.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A_vsm">
+      <bpmn:text>VSM • III квартал 2026: 214 заявок; среднее от поступления до начала работ — 19 рабочих дней. Полный цикл и полезное время не измерены.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_A_channels" associationDirection="None" sourceRef="Submit" targetRef="A_channels" />
+    <bpmn:association id="Assoc_A_priority" associationDirection="None" sourceRef="SetPriority" targetRef="A_priority" />
+    <bpmn:association id="Assoc_A_lost" associationDirection="None" sourceRef="Lost" targetRef="A_lost" />
+    <bpmn:association id="Assoc_A_return" associationDirection="None" sourceRef="Clarify" targetRef="A_return" />
+    <bpmn:association id="Assoc_A_queue" associationDirection="None" sourceRef="Queue" targetRef="A_queue" />
+    <bpmn:association id="Assoc_A_estimate" associationDirection="None" sourceRef="Estimate" targetRef="A_estimate" />
+    <bpmn:association id="Assoc_A_budget" associationDirection="None" sourceRef="Tessa" targetRef="A_budget" />
+    <bpmn:association id="Assoc_A_status" associationDirection="None" sourceRef="Work" targetRef="A_status" />
+    <bpmn:association id="Assoc_A_accept" associationDirection="None" sourceRef="Accept" targetRef="A_accept" />
+    <bpmn:association id="Assoc_A_reopen" associationDirection="None" sourceRef="Reopen" targetRef="A_reopen" />
+    <bpmn:association id="Assoc_A_vsm" associationDirection="None" sourceRef="Work" targetRef="A_vsm" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Pool_1" name="ГК «ТрансВектор» — текущий процесс ДИТ (П9)" processRef="Process_ASIS" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="DI_Pool_1" bpmnElement="Pool_1" isHorizontal="true">
+        <dc:Bounds x="80" y="100" width="3500" height="1215" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Finance" bpmnElement="Lane_Finance" isHorizontal="true">
+        <dc:Bounds x="110" y="1155" width="3470" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Director" bpmnElement="Lane_Director" isHorizontal="true">
+        <dc:Bounds x="110" y="1005" width="3470" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Developer" bpmnElement="Lane_Developer" isHorizontal="true">
+        <dc:Bounds x="110" y="785" width="3470" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Support" bpmnElement="Lane_Support" isHorizontal="true">
+        <dc:Bounds x="110" y="635" width="3470" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Coordinator" bpmnElement="Lane_Coordinator" isHorizontal="true">
+        <dc:Bounds x="110" y="335" width="3470" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane_Customer" bpmnElement="Lane_Customer" isHorizontal="true">
+        <dc:Bounds x="110" y="100" width="3470" height="235" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Start" bpmnElement="Start">
+        <dc:Bounds x="165" y="190" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="115" y="156" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Submit" bpmnElement="Submit">
+        <dc:Bounds x="235" y="172" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SetPriority" bpmnElement="SetPriority">
+        <dc:Bounds x="435" y="172" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Captured" bpmnElement="Captured" isMarkerVisible="true">
+        <dc:Bounds x="475" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="425" y="401" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lost" bpmnElement="Lost">
+        <dc:Bounds x="475" y="555" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="425" y="521" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Register" bpmnElement="Register">
+        <dc:Bounds x="610" y="424" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_ClarifyGate" bpmnElement="ClarifyGate" isMarkerVisible="true">
+        <dc:Bounds x="810" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="760" y="401" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Clarify" bpmnElement="Clarify">
+        <dc:Bounds x="765" y="172" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Queue" bpmnElement="Queue">
+        <dc:Bounds x="960" y="424" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Route" bpmnElement="Route" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1110" y="401" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SupportWork" bpmnElement="SupportWork">
+        <dc:Bounds x="1265" y="670" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Estimate" bpmnElement="Estimate">
+        <dc:Bounds x="1265" y="850" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Money" bpmnElement="Money" isMarkerVisible="true">
+        <dc:Bounds x="1470" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1420" y="401" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Paper" bpmnElement="Paper">
+        <dc:Bounds x="1575" y="424" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Sign" bpmnElement="Sign">
+        <dc:Bounds x="1780" y="1040" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Tessa" bpmnElement="Tessa">
+        <dc:Bounds x="1985" y="424" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Approve" bpmnElement="Approve">
+        <dc:Bounds x="2190" y="1190" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Merge" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="2400" y="860" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Work" bpmnElement="Work">
+        <dc:Bounds x="2505" y="850" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_DoneMerge" bpmnElement="DoneMerge" isMarkerVisible="true">
+        <dc:Bounds x="2720" y="435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Accept" bpmnElement="Accept">
+        <dc:Bounds x="2830" y="172" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Close" bpmnElement="Close">
+        <dc:Bounds x="3035" y="424" width="150" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Reopen" bpmnElement="Reopen" isMarkerVisible="true">
+        <dc:Bounds x="3240" y="435" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3190" y="401" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_End" bpmnElement="End">
+        <dc:Bounds x="3445" y="442" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3395" y="408" width="150" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_channels" bpmnElement="A_channels">
+        <dc:Bounds x="235" y="105" width="330" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_priority" bpmnElement="A_priority">
+        <dc:Bounds x="590" y="105" width="300" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_lost" bpmnElement="A_lost">
+        <dc:Bounds x="165" y="530" width="275" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_return" bpmnElement="A_return">
+        <dc:Bounds x="955" y="170" width="265" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_queue" bpmnElement="A_queue">
+        <dc:Bounds x="960" y="545" width="280" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_estimate" bpmnElement="A_estimate">
+        <dc:Bounds x="1265" y="945" width="300" height="45" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_budget" bpmnElement="A_budget">
+        <dc:Bounds x="1780" y="1190" width="340" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_status" bpmnElement="A_status">
+        <dc:Bounds x="2390" y="110" width="370" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_accept" bpmnElement="A_accept">
+        <dc:Bounds x="2830" y="105" width="330" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_reopen" bpmnElement="A_reopen">
+        <dc:Bounds x="3210" y="530" width="305" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_A_vsm" bpmnElement="A_vsm">
+        <dc:Bounds x="1620" y="785" width="570" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_F01" bpmnElement="F01">
+        <di:waypoint x="201" y="208" />
+        <di:waypoint x="235" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F02" bpmnElement="F02">
+        <di:waypoint x="385" y="208" />
+        <di:waypoint x="435" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F03" bpmnElement="F03">
+        <di:waypoint x="510" y="244" />
+        <di:waypoint x="510" y="325" />
+        <di:waypoint x="500" y="325" />
+        <di:waypoint x="500" y="435" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F04" bpmnElement="F04">
+        <di:waypoint x="500" y="485" />
+        <di:waypoint x="500" y="520" />
+        <di:waypoint x="493" y="520" />
+        <di:waypoint x="493" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="510" y="505" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F05" bpmnElement="F05">
+        <di:waypoint x="525" y="460" />
+        <di:waypoint x="610" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="550" y="438" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F06" bpmnElement="F06">
+        <di:waypoint x="760" y="460" />
+        <di:waypoint x="810" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F07" bpmnElement="F07">
+        <di:waypoint x="835" y="435" />
+        <di:waypoint x="835" y="244" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="845" y="340" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F08" bpmnElement="F08">
+        <di:waypoint x="915" y="208" />
+        <di:waypoint x="935" y="208" />
+        <di:waypoint x="935" y="400" />
+        <di:waypoint x="860" y="400" />
+        <di:waypoint x="860" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="270" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F09" bpmnElement="F09">
+        <di:waypoint x="835" y="485" />
+        <di:waypoint x="835" y="525" />
+        <di:waypoint x="940" y="525" />
+        <di:waypoint x="940" y="460" />
+        <di:waypoint x="960" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="865" y="530" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F10" bpmnElement="F10">
+        <di:waypoint x="1110" y="460" />
+        <di:waypoint x="1160" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F11" bpmnElement="F11">
+        <di:waypoint x="1210" y="460" />
+        <di:waypoint x="1240" y="460" />
+        <di:waypoint x="1240" y="706" />
+        <di:waypoint x="1265" y="706" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1245" y="610" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F12" bpmnElement="F12">
+        <di:waypoint x="1185" y="485" />
+        <di:waypoint x="1185" y="886" />
+        <di:waypoint x="1265" y="886" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1190" y="760" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F13" bpmnElement="F13">
+        <di:waypoint x="1415" y="886" />
+        <di:waypoint x="1495" y="886" />
+        <di:waypoint x="1495" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F14" bpmnElement="F14">
+        <di:waypoint x="1520" y="460" />
+        <di:waypoint x="1575" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1530" y="438" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F15" bpmnElement="F15">
+        <di:waypoint x="1650" y="496" />
+        <di:waypoint x="1650" y="1076" />
+        <di:waypoint x="1780" y="1076" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F16" bpmnElement="F16">
+        <di:waypoint x="1930" y="1076" />
+        <di:waypoint x="1960" y="1076" />
+        <di:waypoint x="1960" y="460" />
+        <di:waypoint x="1985" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F17" bpmnElement="F17">
+        <di:waypoint x="2060" y="496" />
+        <di:waypoint x="2060" y="1226" />
+        <di:waypoint x="2190" y="1226" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F18" bpmnElement="F18">
+        <di:waypoint x="2340" y="1226" />
+        <di:waypoint x="2425" y="1226" />
+        <di:waypoint x="2425" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F19" bpmnElement="F19">
+        <di:waypoint x="1495" y="435" />
+        <di:waypoint x="1495" y="380" />
+        <di:waypoint x="2380" y="380" />
+        <di:waypoint x="2380" y="885" />
+        <di:waypoint x="2400" y="885" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1830" y="357" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F20" bpmnElement="F20">
+        <di:waypoint x="2450" y="885" />
+        <di:waypoint x="2505" y="886" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F21" bpmnElement="F21">
+        <di:waypoint x="2655" y="886" />
+        <di:waypoint x="2745" y="886" />
+        <di:waypoint x="2745" y="485" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F22" bpmnElement="F22">
+        <di:waypoint x="1415" y="706" />
+        <di:waypoint x="2700" y="706" />
+        <di:waypoint x="2700" y="460" />
+        <di:waypoint x="2720" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F23" bpmnElement="F23">
+        <di:waypoint x="2770" y="460" />
+        <di:waypoint x="2800" y="460" />
+        <di:waypoint x="2800" y="208" />
+        <di:waypoint x="2830" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F24" bpmnElement="F24">
+        <di:waypoint x="2980" y="208" />
+        <di:waypoint x="3110" y="208" />
+        <di:waypoint x="3110" y="424" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F25" bpmnElement="F25">
+        <di:waypoint x="3185" y="460" />
+        <di:waypoint x="3240" y="460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F26" bpmnElement="F26">
+        <di:waypoint x="3290" y="460" />
+        <di:waypoint x="3445" y="460" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3340" y="438" width="40" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F27" bpmnElement="F27">
+        <di:waypoint x="3265" y="485" />
+        <di:waypoint x="3265" y="610" />
+        <di:waypoint x="1035" y="610" />
+        <di:waypoint x="1035" y="496" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2200" y="585" width="200" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_channels" bpmnElement="Assoc_A_channels">
+        <di:waypoint x="310" y="172" />
+        <di:waypoint x="310" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_priority" bpmnElement="Assoc_A_priority">
+        <di:waypoint x="585" y="190" />
+        <di:waypoint x="600" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_lost" bpmnElement="Assoc_A_lost">
+        <di:waypoint x="475" y="573" />
+        <di:waypoint x="440" y="573" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_return" bpmnElement="Assoc_A_return">
+        <di:waypoint x="915" y="190" />
+        <di:waypoint x="955" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_queue" bpmnElement="Assoc_A_queue">
+        <di:waypoint x="1085" y="496" />
+        <di:waypoint x="1085" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_estimate" bpmnElement="Assoc_A_estimate">
+        <di:waypoint x="1340" y="922" />
+        <di:waypoint x="1340" y="945" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_budget" bpmnElement="Assoc_A_budget">
+        <di:waypoint x="2135" y="460" />
+        <di:waypoint x="2160" y="460" />
+        <di:waypoint x="2160" y="1175" />
+        <di:waypoint x="1950" y="1175" />
+        <di:waypoint x="1950" y="1190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_status" bpmnElement="Assoc_A_status">
+        <di:waypoint x="2580" y="850" />
+        <di:waypoint x="2580" y="760" />
+        <di:waypoint x="2580" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_accept" bpmnElement="Assoc_A_accept">
+        <di:waypoint x="2905" y="172" />
+        <di:waypoint x="2905" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_reopen" bpmnElement="Assoc_A_reopen">
+        <di:waypoint x="3290" y="460" />
+        <di:waypoint x="3360" y="460" />
+        <di:waypoint x="3360" y="530" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Assoc_A_vsm" bpmnElement="Assoc_A_vsm">
+        <di:waypoint x="2190" y="825" />
+        <di:waypoint x="2470" y="825" />
+        <di:waypoint x="2470" y="870" />
+        <di:waypoint x="2505" y="870" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
